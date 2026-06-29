@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>通訊軟體 × AI Agent 接入能力比較 · 江江教練 AI 知識管理</title>
+<meta name="description" content="LINE、LINE WORKS、Slack、Telegram 四個通訊平台，加上 AI 進去之後能拿到多少權限的完整比較。含 Claude 與 Codex 接入 Slack、龍蝦 AI 接入 Telegram 的白話說明。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    /* 暖光底層（官網 v0.8 配色） */
+    --bg:#fefcf8;
+    --bg-soft:#faf5ec;
+    --paper:#ffffff;
+    --ink:#1a1612;
+    --ink-2:#3a342d;
+    --ink-3:#6a635a;
+    --line:#d8cdb8;
+    --line-soft:#e8dfc9;
+
+    /* 五色暖光 */
+    --coral:#e85a4f;
+    --peach:#e8884b;
+    --mint:#4d9c7d;   /* LINE */
+    --sage:#5f7553;   /* LINE WORKS */
+    --sky:#5689b8;    /* Telegram */
+    --lavender:#8674b2;/* Slack */
+    --sand:#a08144;   /* Agent 權限層級 */
+
+    --mint-soft:#e7f1ea;
+    --sage-soft:#e9eee4;
+    --sky-soft:#e6eef6;
+    --lavender-soft:#efebf6;
+    --sand-soft:#f4ecda;
+    --coral-soft:#fbe9e6;
+
+    --shadow:0 8px 24px rgba(107,74,42,.08);
+    --shadow-strong:0 18px 44px rgba(107,74,42,.16);
+    --r-md:14px;
+    --r-lg:22px;
+    --r-xl:28px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:-apple-system,"PingFang TC","Noto Sans TC","Inter",sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.78;
+    font-size:1.08rem;
+    -webkit-font-smoothing:antialiased;
+    text-wrap:pretty;
+  }
+  .serif{font-family:'Cormorant Garamond','Source Serif 4',Georgia,serif;}
+  .hand{font-family:'Caveat',cursive;}
+  code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.88em;background:var(--bg-soft);padding:1px 5px;border-radius:5px;color:var(--ink-2);}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 30px;}
+
+  /* nav */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  .topbar-inner{max-width:1100px;margin:0 auto;padding:13px 30px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .brand{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.2rem;letter-spacing:.01em;white-space:nowrap;}
+  .brand .eye{font-family:'Caveat',cursive;color:var(--sand);margin-right:5px;}
+  .mininav{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;}
+  .mininav a{font-size:.92rem;color:var(--ink-3);text-decoration:none;padding:6px 11px;border-radius:var(--r-md);white-space:nowrap;font-weight:500;}
+  .mininav a:hover{background:var(--bg-soft);color:var(--ink);}
+  .mininav a.cta{background:var(--coral);color:#fff;}
+  .mininav a.cta:hover{background:#d84a40;color:#fff;}
+
+  /* hero */
+  header.hero{padding:54px 0 10px;}
+  .kicker{font-family:'Caveat',cursive;font-size:1.5rem;color:var(--coral);margin:0 0 6px;}
+  h1{font-size:2.7rem;line-height:1.2;margin:0 0 18px;letter-spacing:-.01em;font-weight:700;}
+  .lede{font-size:1.22rem;line-height:1.72;color:var(--ink-2);margin:0 0 22px;max-width:780px;}
+  .byline{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:.92rem;color:var(--ink-3);padding:14px 0 4px;border-top:1px solid var(--line-soft);}
+  .byline strong{color:var(--ink-2);font-weight:600;}
+
+  .verdict{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xl);padding:24px 26px;box-shadow:var(--shadow);margin:28px 0 6px;position:relative;overflow:hidden;}
+  .verdict::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--mint),var(--lavender),var(--sky),var(--sand));}
+  .verdict h3{margin:0 0 15px;font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--ink);font-weight:600;}
+  .verdict ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:13px 26px;}
+  .verdict li{display:flex;gap:12px;align-items:flex-start;font-size:1.04rem;line-height:1.55;}
+  .pill{flex:none;font-size:.78rem;font-weight:700;padding:3px 11px;border-radius:999px;color:#fff;margin-top:3px;min-width:68px;text-align:center;}
+  .pill.line{background:var(--mint);}
+  .pill.works{background:var(--sage);}
+  .pill.slack{background:var(--lavender);}
+  .pill.tg{background:var(--sky);}
+
+  /* sections */
+  section{padding:40px 0;border-top:1px solid var(--line-soft);}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap;}
+  .sec-num{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;color:#fff;background:var(--sand);border-radius:999px;width:38px;height:38px;display:grid;place-items:center;align-self:center;flex:none;}
+  h2{font-size:1.85rem;margin:0;letter-spacing:-.01em;font-weight:700;}
+  .sec-desc{font-size:1.08rem;color:var(--ink-2);margin:8px 0 24px;max-width:790px;line-height:1.7;}
+
+  /* segmented */
+  .seg{display:inline-flex;background:var(--bg-soft);border:1px solid var(--line);border-radius:999px;padding:4px;gap:3px;margin-left:auto;}
+  .seg button{font:inherit;font-size:.95rem;font-weight:600;color:var(--ink-3);border:none;background:transparent;padding:7px 16px;border-radius:999px;cursor:pointer;transition:.15s;}
+  .seg button.active{background:var(--paper);color:var(--ink);box-shadow:var(--shadow);}
+
+  /* platform cards */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:362px;border-top:4px solid var(--line);transition:.18s;}
+  .card:hover{box-shadow:var(--shadow-strong);transform:translateY(-3px);}
+  .card.line{border-top-color:var(--mint);}
+  .card.works{border-top-color:var(--sage);}
+  .card.slack{border-top-color:var(--lavender);}
+  .card.tg{border-top-color:var(--sky);}
+  .card h3{margin:0;font-size:1.2rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;}
+  .chip{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;}
+  .chip.line{background:var(--mint-soft);color:#2f7a5b;}
+  .chip.works{background:var(--sage-soft);color:var(--sage);}
+  .chip.slack{background:var(--lavender-soft);color:var(--lavender);}
+  .chip.tg{background:var(--sky-soft);color:#3d6f99;}
+  .card .essence{font-size:1rem;color:var(--ink-2);margin:11px 0 15px;min-height:46px;line-height:1.55;}
+  .metrics{display:grid;gap:10px;margin-bottom:15px;}
+  .metric{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.96rem;}
+  .metric .ml{color:var(--ink-3);}
+  .metric span:last-child{text-align:right;}
+  .bars{display:flex;gap:3px;}
+  .bars i{width:15px;height:8px;border-radius:3px;background:var(--line-soft);display:block;}
+  .card.line .bars i.on{background:var(--mint);}
+  .card.works .bars i.on{background:var(--sage);}
+  .card.slack .bars i.on{background:var(--lavender);}
+  .card.tg .bars i.on{background:var(--sky);}
+  .card .scene{margin-top:auto;font-size:.96rem;color:var(--ink-2);background:var(--bg-soft);border-radius:var(--r-md);padding:12px 14px;line-height:1.5;}
+
+  /* ladder */
+  .ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+  .rung{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow);position:relative;min-height:178px;display:flex;flex-direction:column;border-left:4px solid var(--sand);}
+  .rung[data-lv="1"]{border-left-color:#cbbfa6;}
+  .rung[data-lv="2"]{border-left-color:#e8c79a;}
+  .rung[data-lv="3"]{border-left-color:var(--peach);}
+  .rung[data-lv="4"]{border-left-color:var(--sand);}
+  .rung[data-lv="5"]{border-left-color:var(--coral);}
+  .rung .lv{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:700;letter-spacing:.5px;color:var(--sand);background:var(--sand-soft);border-radius:999px;padding:3px 11px;align-self:flex-start;}
+  .rung h4{margin:12px 0 6px;font-size:1.08rem;font-weight:700;}
+  .rung p{margin:0;font-size:.96rem;color:var(--ink-2);line-height:1.5;}
+  .rung .grow-mark{position:absolute;right:16px;top:16px;font-family:'Caveat',cursive;font-size:1.1rem;color:var(--ink-3);}
+
+  /* matrix */
+  .matrix-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table.matrix{border-collapse:separate;border-spacing:0;width:100%;min-width:600px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);}
+  table.matrix th,table.matrix td{padding:14px 10px;text-align:center;font-size:1rem;border-bottom:1px solid var(--line-soft);height:58px;}
+  table.matrix thead th{background:var(--bg-soft);font-weight:700;}
+  table.matrix thead th:first-child{text-align:left;}
+  table.matrix .lvcell{text-align:left;font-weight:700;color:var(--ink-2);white-space:nowrap;background:var(--bg-soft);font-size:.96rem;}
+  table.matrix tr:last-child td{border-bottom:none;}
+  .cellmark{display:inline-flex;align-items:center;justify-content:center;width:36px;height:28px;border-radius:9px;font-size:.78rem;font-weight:800;color:#fff;font-family:'Cormorant Garamond',serif;}
+  .cellmark.line{background:var(--mint);}
+  .cellmark.works{background:var(--sage);}
+  .cellmark.slack{background:var(--lavender);}
+  .cellmark.tg{background:var(--sky);}
+  .cellmark.peak{box-shadow:0 0 0 3px rgba(160,129,68,.22);}
+  .cellmark.faint{opacity:.34;}
+  .matrix-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:.92rem;color:var(--ink-3);}
+  .matrix-legend span{display:inline-flex;align-items:center;gap:6px;}
+  .lg-dot{width:12px;height:12px;border-radius:4px;display:inline-block;}
+
+  /* plain-talk callout */
+  .plain{
+    background:var(--sand-soft);border:1px solid #e6d3a8;border-radius:var(--r-lg);
+    padding:18px 22px;margin-bottom:24px;font-size:1.1rem;color:#6b5320;line-height:1.7;
+    position:relative;
+  }
+  .plain .tag{font-family:'Caveat',cursive;font-size:1.25rem;color:var(--peach);display:block;margin-bottom:2px;}
+  .plain.spotlight-pick{background:var(--lavender-soft);border:1px solid #d6cbec;color:#473a66;}
+  .plain.spotlight-pick .tag{color:var(--lavender);}
+  .plain.spotlight-pick::after{content:'★';position:absolute;top:14px;right:18px;color:var(--lavender);font-size:1.2rem;opacity:.5;}
+
+  /* 個人觀點區 */
+  .take-card{background:var(--coral-soft);border:1px solid #f0cfc9;border-left:4px solid var(--coral);border-radius:var(--r-lg);padding:22px 26px;box-shadow:var(--shadow);}
+  .take-badge{display:inline-block;font-family:'Caveat',cursive;font-size:1.4rem;color:var(--coral);margin-bottom:12px;}
+  .take-card ul{margin:0;padding:0;list-style:none;display:grid;gap:13px;}
+  .take-card li{font-size:1.1rem;line-height:1.62;color:#7a4039;display:flex;gap:11px;align-items:flex-start;}
+  .take-card li .b{flex:none;color:var(--coral);font-weight:700;font-family:'Cormorant Garamond',serif;font-size:1.2rem;line-height:1.4;}
+  .take-card li b{color:#5e2f29;}
+  .guess{display:inline-block;font-size:.76rem;font-weight:700;background:#fff;color:var(--coral);border:1px solid var(--coral);border-radius:999px;padding:1px 10px;margin-right:7px;vertical-align:middle;}
+
+  /* 咪卡配圖（官網文章慣例：圖片跟著段落走） */
+  figure{margin:24px auto;}
+  figure img{display:block;width:100%;border-radius:var(--r-lg);border:1px solid var(--line);box-shadow:var(--shadow);cursor:zoom-in;transition:.18s;}
+  figure img:hover{box-shadow:var(--shadow-strong);transform:translateY(-2px);}
+  figcaption{font-size:.92rem;color:var(--ink-3);margin-top:10px;line-height:1.55;text-align:center;}
+  .hero-figure{max-width:320px;margin:24px auto 6px;}
+  .inline-figure{max-width:360px;}
+  .figure-wide{max-width:680px;}
+  .figure-pair{max-width:660px;margin:24px auto;display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .figure-pair figure{margin:0;}
+  .lb{position:fixed;inset:0;background:rgba(26,22,18,.88);display:none;align-items:center;justify-content:center;z-index:200;padding:18px;cursor:zoom-out;}
+  .lb.open{display:flex;}
+  .lb img{max-width:96%;max-height:96%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.55);}
+  @media (max-width:640px){ .figure-pair{grid-template-columns:1fr;} }
+
+  /* duel */
+  .duel{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);margin-bottom:20px;}
+  .duel .col{padding:22px 24px;}
+  .duel .col:first-child{border-right:1px solid var(--line-soft);}
+  .duel .col h4{margin:0 0 4px;font-size:1.25rem;display:flex;align-items:center;gap:9px;font-weight:700;}
+  .duel .col .role{font-size:.95rem;color:var(--ink-3);margin:0 0 16px;font-weight:600;}
+  .duel .col.claude h4{color:var(--lavender);}
+  .duel .col.codex h4{color:var(--sage);}
+  .drow{padding:11px 0;border-top:1px dashed var(--line-soft);}
+  .drow:first-of-type{border-top:none;}
+  .drow .k{font-size:.78rem;font-weight:700;letter-spacing:.4px;color:var(--ink-3);margin-bottom:3px;}
+  .drow .v{font-size:1rem;color:var(--ink-2);line-height:1.55;}
+  .verify{color:var(--peach);font-weight:600;font-size:.84rem;}
+
+  /* openclaw stack */
+  .stack{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start;}
+  .stack-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px;box-shadow:var(--shadow);border-left:4px solid var(--sky);}
+  .stack-card h4{margin:0 0 14px;font-size:1.2rem;color:#3d6f99;font-weight:700;}
+  .layer{display:flex;gap:13px;align-items:flex-start;padding:12px 0;border-top:1px dashed var(--line-soft);}
+  .layer:first-of-type{border-top:none;}
+  .layer .lname{flex:none;width:112px;font-size:.9rem;font-weight:700;color:var(--ink);}
+  .layer .ldesc{font-size:.98rem;color:var(--ink-2);line-height:1.55;}
+  .vs-card{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px;}
+  .vs-card h4{margin:0 0 14px;font-size:1.1rem;font-weight:700;}
+  .vs-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px;}
+  .vs-box{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 13px;}
+  .vs-box .t{font-size:.78rem;font-weight:700;color:var(--ink-3);margin-bottom:5px;}
+  .vs-box .d{font-size:.95rem;color:var(--ink-2);line-height:1.5;}
+  .vs-box.hi{border-color:var(--sky);background:var(--sky-soft);}
+  .fit{font-size:1rem;color:var(--ink-2);line-height:1.65;margin:0;}
+  .fit b{color:var(--ink);}
+
+  /* reco */
+  .recos{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .reco{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--shadow);display:flex;gap:15px;align-items:flex-start;min-height:108px;}
+  .reco .ico{flex:none;width:48px;height:48px;border-radius:var(--r-md);display:grid;place-items:center;font-size:1.3rem;font-weight:800;color:#fff;}
+  .reco.line .ico{background:var(--mint);}
+  .reco.works .ico{background:var(--sage);}
+  .reco.slack .ico{background:var(--lavender);}
+  .reco.tg .ico{background:var(--sky);}
+  .reco .need{font-size:.9rem;color:var(--ink-3);font-weight:600;margin:0 0 3px;}
+  .reco h4{margin:0 0 5px;font-size:1.12rem;font-weight:700;}
+  .reco p{margin:0;font-size:.98rem;color:var(--ink-2);line-height:1.5;}
+
+  /* risk */
+  .risks{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .risk{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--shadow);border-left:4px solid var(--line);min-height:134px;}
+  .risk.slack{border-left-color:var(--lavender);}
+  .risk.tg{border-left-color:var(--sky);}
+  .risk.line{border-left-color:var(--mint);}
+  .risk.works{border-left-color:var(--sage);}
+  .risk h4{margin:0 0 10px;font-size:1.12rem;display:flex;align-items:center;gap:9px;font-weight:700;}
+  .risk ul{margin:0;padding-left:18px;display:grid;gap:6px;}
+  .risk li{font-size:.98rem;color:var(--ink-2);line-height:1.5;}
+
+  /* sources */
+  .src-cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;}
+  .src h4{margin:0 0 13px;font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--ink);font-weight:600;}
+  .src ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;}
+  .src li{font-size:.92rem;line-height:1.5;}
+  .src a{color:var(--lavender);text-decoration:none;word-break:break-all;}
+  .src a:hover{text-decoration:underline;}
+  .src .label{color:var(--ink-2);}
+
+  /* footer */
+  .foot{border-top:1px solid var(--line);padding:26px 0 56px;color:var(--ink-3);font-size:.92rem;}
+  .foot .meta{display:flex;gap:18px;flex-wrap:wrap;}
+
+  /* tooltip */
+  .tt{position:relative;border-bottom:1px dotted var(--ink-3);cursor:help;}
+  .tt:hover::after{content:attr(data-tip);position:absolute;left:0;bottom:130%;background:var(--ink);color:#fbf6ea;font-size:.86rem;font-weight:400;line-height:1.5;padding:10px 12px;border-radius:12px;width:236px;z-index:30;box-shadow:var(--shadow-strong);white-space:normal;}
+
+  .hide{display:none !important;}
+
+  @media (max-width:920px){
+    .cards{grid-template-columns:repeat(2,1fr);}
+    .ladder{grid-template-columns:repeat(2,1fr);}
+    .card{min-height:0;}
+    .stack{grid-template-columns:1fr;}
+  }
+  @media (max-width:640px){
+    body{font-size:1.02rem;}
+    .wrap{padding:0 16px;}
+    h1{font-size:2rem;}
+    .lede{font-size:1.08rem;}
+    .cards,.ladder,.recos,.risks,.src-cols{grid-template-columns:1fr;}
+    .verdict ul{grid-template-columns:1fr;}
+    .duel{grid-template-columns:1fr;}
+    .duel .col:first-child{border-right:none;border-bottom:1px solid var(--line-soft);}
+    .vs-row{grid-template-columns:1fr;}
+    .mininav{display:none;}
+    .seg{margin-left:0;}
+    .rung{min-height:0;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="eye">＊</span>通訊軟體 × AI Agent 接入比較</div>
+    <nav class="mininav">
+      <a href="#overview">四平台</a>
+      <a href="#ladder">五級階梯</a>
+      <a href="#matrix">落點矩陣</a>
+      <a href="#duel">同平台不同 AI</a>
+      <a href="#reco">選型建議</a>
+      <a href="#risk">風險</a>
+      <a href="#take">江江的判斷</a>
+      <a href="#recap">一張圖回顧</a>
+      <a href="#verdict" class="cta">看結論</a>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker hand">外部參考 · 知識整理</p>
+    <h1>通訊軟體 × AI Agent 接入能力比較</h1>
+    <p class="lede">
+      想把 AI 放進日常工作，第一個要選的多半是通訊軟體。但選平台只是一半的問題。
+      同樣一個 Slack，請進來的是 Claude 還是 Codex，會是兩種完全不同的同事；同樣一支 Telegram 機器人，掛上龍蝦 AI 之後，就從只會聊天的小幫手，變成一支能遠端遙控、真的會幫你做事的助理。
+      這篇先比四個平台本身，再比 AI 進去之後到底拿得到多少權限，最後給選型建議與風險提醒。
+    </p>
+    <figure class="hero-figure">
+      <img id="figCover" alt="封面：通訊軟體 × AI Agent，四個平台能不能變你的 AI 同事" loading="lazy">
+      <figcaption>封面：四個通訊平台 能不能變成你的 AI 同事</figcaption>
+    </figure>
+
+    <div class="byline">
+      <span>分類：<strong>AI Agent · 工具選型</strong></span>
+      <span>整理：<strong>江昱德 AI 總管</strong></span>
+      <span>更新：<strong>2026-06-25</strong>（台灣時間）</span>
+      <span>閱讀約 6 分鐘</span>
+    </div>
+
+    <aside class="verdict" id="verdict">
+      <h3>先看結論</h3>
+      <ul>
+        <li><span class="pill slack">Slack</span><span>最像 AI 同事的辦公室。官方功能 Claude Tag 能讓 Claude 當留在頻道、記得脈絡的準同事，但需 Enterprise／Team 方案，門檻高。</span></li>
+        <li><span class="pill tg">Telegram</span><span>最像一支遙控器，配龍蝦 AI 在手機上發一句話，遠端的助理就照做。</span></li>
+        <li><span class="pill works">WORKS</span><span>企業治理版 LINE，內部流程 Bot、稽核與成員管理強。</span></li>
+        <li><span class="pill line">LINE</span><span>最適合接觸一般使用者、學員與客戶，偏客服與推播。</span></li>
+      </ul>
+    </aside>
+  </header>
+
+  <!-- 01 四平台總覽 -->
+  <section id="overview">
+    <div class="sec-head">
+      <span class="sec-num">1</span>
+      <h2>四平台總覽</h2>
+      <div class="seg" id="seg" role="tablist" aria-label="切換視角">
+        <button class="active" data-view="platform">平台視角</button>
+        <button data-view="agent">AI 權限視角</button>
+      </div>
+    </div>
+    <p class="sec-desc">先看平台本身：它是社交軟體、企業協作平台，還是 AI 同事的辦公室。切到「AI 權限視角」可看每個平台常見的接法、能到哪一級與關鍵限制。</p>
+
+    <div class="cards">
+      <div class="card line">
+        <h3>LINE <span class="chip line">個人社交</span></h3>
+        <p class="essence">面向一般人的社交通訊軟體，AI 多半是官方帳號小幫手。</p>
+        <div class="metrics">
+          <div class="metric platform-only"><span class="ml">管理能力</span><span class="bars"><i class="on"></i><i></i><i></i><i></i></span></div>
+          <div class="metric platform-only"><span class="ml">AI 接入成熟度</span><span class="bars"><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+          <div class="metric platform-only"><span class="ml">AI 權限潛力</span><span class="bars"><i class="on"></i><i></i><i></i><i></i></span></div>
+          <div class="metric agent-only hide"><span class="ml">常見型態</span><span style="color:var(--ink-2)">官方帳號＋Messaging API</span></div>
+          <div class="metric agent-only hide"><span class="ml">能到哪一級</span><span style="font-weight:700;color:#2f7a5b">L2 – L3</span></div>
+          <div class="metric agent-only hide"><span class="ml">關鍵限制</span><span style="color:var(--ink-2)">非私人帳號，群組能力受限</span></div>
+        </div>
+        <div class="scene">適合：客服、自動回覆、推播、學員入口。</div>
+      </div>
+
+      <div class="card works">
+        <h3>LINE WORKS <span class="chip works">企業版</span></h3>
+        <p class="essence">介面像 LINE 的企業協作平台，有管理員、稽核與 Bot/API。</p>
+        <div class="metrics">
+          <div class="metric platform-only"><span class="ml">管理能力</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+          <div class="metric platform-only"><span class="ml">AI 接入成熟度</span><span class="bars"><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+          <div class="metric platform-only"><span class="ml">AI 權限潛力</span><span class="bars"><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+          <div class="metric agent-only hide"><span class="ml">常見型態</span><span style="color:var(--ink-2)">Bot/API、Webhook、Service Account</span></div>
+          <div class="metric agent-only hide"><span class="ml">能到哪一級</span><span style="font-weight:700;color:var(--sage)">L2 – L3，少數近 L4</span></div>
+          <div class="metric agent-only hide"><span class="ml">關鍵限制</span><span style="color:var(--ink-2)">現成 AI 同事生態較少</span></div>
+        </div>
+        <div class="scene">適合：企業內部 Bot、通知、流程自動化與治理。</div>
+      </div>
+
+      <div class="card slack">
+        <h3>Slack <span class="chip slack">AI 同事辦公室</span></h3>
+        <p class="essence">團隊協作平台，Claude、Codex 都把它當作主戰場。</p>
+        <div class="metrics">
+          <div class="metric platform-only"><span class="ml">管理能力</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+          <div class="metric platform-only"><span class="ml">AI 接入成熟度</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+          <div class="metric platform-only"><span class="ml">AI 權限潛力</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+          <div class="metric agent-only hide"><span class="ml">常見型態</span><span style="color:var(--ink-2)">Claude Tag、Codex、Bot/User token</span></div>
+          <div class="metric agent-only hide"><span class="ml">能到哪一級</span><span style="font-weight:700;color:var(--lavender)">L3 – L5</span></div>
+          <div class="metric agent-only hide"><span class="ml">關鍵限制</span><span style="color:var(--ink-2)">依賴 admin 批准與 scope 設計</span></div>
+        </div>
+        <div class="scene">適合：AI 同事、團隊協作、多個 AI 共用入口。</div>
+      </div>
+
+      <div class="card tg">
+        <h3>Telegram <span class="chip tg">輕量遙控</span></h3>
+        <p class="essence">輕量訊息入口與機器人遙控器，個人 AI 管家很順手。</p>
+        <div class="metrics">
+          <div class="metric platform-only"><span class="ml">管理能力</span><span class="bars"><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+          <div class="metric platform-only"><span class="ml">AI 接入成熟度</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+          <div class="metric platform-only"><span class="ml">AI 權限潛力</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+          <div class="metric agent-only hide"><span class="ml">常見型態</span><span style="color:var(--ink-2)">Bot API、龍蝦 AI（OpenClaw）channel</span></div>
+          <div class="metric agent-only hide"><span class="ml">能到哪一級</span><span style="font-weight:700;color:#3d6f99">L2 – L4</span></div>
+          <div class="metric agent-only hide"><span class="ml">關鍵限制</span><span style="color:var(--ink-2)">群組 privacy mode 與配對設定</span></div>
+        </div>
+        <div class="scene">適合：個人 AI 管家、遠端觸發、簡單任務派送。</div>
+      </div>
+    </div>
+
+    <div class="figure-pair">
+      <figure>
+        <img id="fig02" alt="四平台定位：LINE 客服小幫手、LINE WORKS 企業管家、Slack AI 同事辦公室、Telegram 遙控器" loading="lazy">
+        <figcaption>四平台定位：先認識它們各自的角色</figcaption>
+      </figure>
+      <figure>
+        <img id="fig03" alt="四平台三維度評分：管理能力、AI 接入成熟度、AI 權限潛力" loading="lazy">
+        <figcaption>三個維度打分數，Slack 三項全滿</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 02 五級階梯 -->
+  <section id="ladder">
+    <div class="sec-head">
+      <span class="sec-num">2</span>
+      <h2>AI 權限五級階梯</h2>
+    </div>
+    <p class="sec-desc">同樣是「AI 進到聊天室」，能做的事差很多。從只會丟通知，到像一個有記憶、能被交辦的同事，分成五級。游標移到每級標題看完整定義。</p>
+    <div class="ladder">
+      <div class="rung" data-lv="1">
+        <span class="lv">L1</span><span class="grow-mark">通知</span>
+        <h4 class="tt" data-tip="系統用 Webhook 把訊息丟進聊天室，AI 幾乎不做任何決策。">通知工具</h4>
+        <p>Webhook 把系統訊息送進聊天室。</p>
+      </div>
+      <div class="rung" data-lv="2">
+        <span class="lv">L2</span><span class="grow-mark">問答</span>
+        <h4 class="tt" data-tip="Chatbot 型態：人提問，AI 回答，沒有外部執行能力。">聊天工具</h4>
+        <p>人問，AI 回，停在對話層。</p>
+      </div>
+      <div class="rung" data-lv="3">
+        <span class="lv">L3</span><span class="grow-mark">執行</span>
+        <h4 class="tt" data-tip="Bot 拿到 API 權限，可讀發訊息、查檔案、接 webhook，但權限被平台限住。">有限執行者</h4>
+        <p>有 API 權限，能讀發訊息與查檔案。</p>
+      </div>
+      <div class="rung" data-lv="4">
+        <span class="lv">L4</span><span class="grow-mark">委派</span>
+        <h4 class="tt" data-tip="人在聊天室交辦，AI 去雲端、程式庫、本機或工具裡開任務、跑流程。">委派型 Agent</h4>
+        <p>可開任務、跑流程，去外部做事。</p>
+      </div>
+      <div class="rung" data-lv="5">
+        <span class="lv">L5</span><span class="grow-mark">同事</span>
+        <h4 class="tt" data-tip="像一個成員：有長期脈絡、工具、記憶與規劃，可被 tag、可追任務、有可控權限。">準同事型 Agent</h4>
+        <p>有長期脈絡、記憶與可控權限。</p>
+      </div>
+    </div>
+
+    <figure class="inline-figure">
+      <img id="fig04" alt="AI 權限五級階梯：L1 通知、L2 聊天、L3 執行、L4 委派、L5 準同事" loading="lazy">
+      <figcaption>AI 進聊天室能做的事，從只丟通知到像一個同事，分五級</figcaption>
+    </figure>
+  </section>
+
+  <!-- 03 落點矩陣 -->
+  <section id="matrix">
+    <div class="sec-head">
+      <span class="sec-num">3</span>
+      <h2>四平台落點矩陣</h2>
+    </div>
+    <p class="sec-desc">把平台放上五級階梯。實心是各平台目前常見的落點，描邊是它的能力上限。Slack 是唯一摸得到 L5 的平台。</p>
+    <div class="matrix-scroll">
+      <table class="matrix">
+        <thead>
+          <tr><th>權限等級</th><th>LINE</th><th>LINE WORKS</th><th>Slack</th><th>Telegram</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="lvcell">L5 準同事</td><td></td><td></td><td><span class="cellmark slack peak">L5</span></td><td></td></tr>
+          <tr><td class="lvcell">L4 委派</td><td></td><td><span class="cellmark works faint">L4</span></td><td><span class="cellmark slack">L4</span></td><td><span class="cellmark tg peak">L4</span></td></tr>
+          <tr><td class="lvcell">L3 有限執行</td><td><span class="cellmark line peak">L3</span></td><td><span class="cellmark works peak">L3</span></td><td><span class="cellmark slack">L3</span></td><td><span class="cellmark tg">L3</span></td></tr>
+          <tr><td class="lvcell">L2 聊天</td><td><span class="cellmark line">L2</span></td><td><span class="cellmark works">L2</span></td><td></td><td><span class="cellmark tg">L2</span></td></tr>
+          <tr><td class="lvcell">L1 通知</td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="matrix-legend">
+      <span><i class="lg-dot" style="background:var(--ink)"></i> 描邊＝能力上限</span>
+      <span><i class="lg-dot" style="background:var(--mint)"></i> LINE</span>
+      <span><i class="lg-dot" style="background:var(--sage)"></i> LINE WORKS</span>
+      <span><i class="lg-dot" style="background:var(--lavender)"></i> Slack</span>
+      <span><i class="lg-dot" style="background:var(--sky)"></i> Telegram</span>
+    </div>
+
+    <figure class="inline-figure">
+      <img id="fig05" alt="四平台天花板：LINE L2-L3、LINE WORKS L2-L3、Slack L3-L5、Telegram L2-L4" loading="lazy">
+      <figcaption>每個平台的天花板，Slack 是唯一摸到 L5 的</figcaption>
+    </figure>
+  </section>
+
+  <!-- 04 同平台、不同 AI -->
+  <section id="duel">
+    <div class="sec-head">
+      <span class="sec-num">4</span>
+      <h2>同平台、不同 AI</h2>
+    </div>
+    <p class="sec-desc">平台決定了能玩到的上限，真正決定「這個 AI 是什麼樣的同事」的，是你請進來的是誰。下面用兩個情境說明：同一個 Slack 請 Claude 跟請 Codex 差在哪；同一支 Telegram 機器人，掛上龍蝦 AI 之後變成什麼。</p>
+
+    <div class="plain spotlight-pick">
+      <span class="tag hand">這就是理想模式 · 門檻也最高</span>
+      在 Slack 裡，Claude 可以透過官方功能 <b>Claude Tag</b>（Anthropic 在 2026 年 6 月推出）加進來，當一位真正的 <b>AI 同事</b>。你在頻道 @Claude，他就讀懂對話、接手任務，還會記住公司脈絡、長期留在頻道裡監看與自主完成工作。這就是最接近「準同事（L5）」的理想模式。代價是門檻高：目前屬 Claude Enterprise／Team 方案的 beta，要管理員開通，並預定 2026 年 8 月 3 日從舊版「Claude in Slack」全面切換過去。
+    </div>
+
+    <div class="plain">
+      <span class="tag hand">講白一點</span>
+      <b>Claude Tag 跟 Codex 都是「人去交辦」</b>，你 @ 一下、把事情丟給他，人沒有被取代。差別在做的事：Claude 偏「讀懂對話、幫你整理與回答」的知識同事；<b>Codex 的重點是「任務」</b>，你交辦一件事，他讀懂脈絡後自己挑一個雲端工作環境進去把它做掉。重點在「交辦任務」，不限於寫程式（目前以程式與環境操作為主，並持續擴大）。一句話：你在 Slack 交辦，Codex 進工作間動手做完再回報。
+    </div>
+
+    <div class="duel">
+      <div class="col claude">
+        <h4><span class="pill slack">Claude</span> ＝ AI 同事</h4>
+        <p class="role">透過官方功能 Claude Tag 加進來，能留在頻道、記得脈絡</p>
+        <div class="drow"><div class="k">他是誰</div><div class="v">用 Claude Tag 把 Claude @ 進頻道，他就是一位 AI 同事，讀得懂對話、接手任務。</div></div>
+        <div class="drow"><div class="k">看得到什麼</div><div class="v">你授權的頻道與討論串，還會累積記住公司脈絡，長期留在頻道裡監看。</div></div>
+        <div class="drow"><div class="k">能幫你做什麼</div><div class="v">整理討論、彙整決議、回答脈絡問題，並能自主完成被交辦的任務。</div></div>
+        <div class="drow"><div class="k">門檻</div><div class="v">高。目前是 Enterprise／Team 方案 beta，要管理員開通；2026/8/3 取代舊版 Claude in Slack。</div></div>
+        <div class="drow"><div class="k">最適合</div><div class="v">想要一位長期駐點、記得脈絡的 AI 同事，這是最接近 L5 的模式。</div></div>
+      </div>
+      <div class="col codex">
+        <h4><span class="pill works">Codex</span> ＝ 環境裡的執行者</h4>
+        <p class="role">人在 Slack 交辦，他進到工作環境裡把任務做掉</p>
+        <div class="drow"><div class="k">他是誰</div><div class="v">你 @Codex 交辦，他不只回答，會實際進到一個雲端工作環境動手做。一樣是人交辦、他執行。</div></div>
+        <div class="drow"><div class="k">看得到什麼</div><div class="v">讀得懂這串對話的脈絡，並連到你開好的雲端環境；有多個環境時會自己挑，也能指定。</div></div>
+        <div class="drow"><div class="k">能幫你做什麼</div><div class="v">讀懂脈絡後挑一個環境進去執行任務，做完回報；能力從寫程式延伸到操作整個環境。</div></div>
+        <div class="drow"><div class="k">重點</div><div class="v">關鍵在「環境」與授權設定。Slack 是交辦窗口，真正的工作在環境裡跑。</div></div>
+        <div class="drow"><div class="k">最適合</div><div class="v">把 Slack 當交辦窗口，派它進工作環境把任務執行掉。</div></div>
+      </div>
+    </div>
+
+    <figure class="inline-figure">
+      <img id="fig06" alt="同一個 Slack 兩種同事：Claude Tag 記得脈絡的 AI 同事，Codex 進環境執行任務" loading="lazy">
+      <figcaption>同一個 Slack，請 Claude 跟請 Codex 是兩種同事</figcaption>
+    </figure>
+
+    <div class="plain">
+      <span class="tag hand">講白一點</span>
+      龍蝦 AI（OpenClaw）接上 Telegram，<b>其實就是一支遙控器</b>。Telegram 是你手上的遙控器，龍蝦 AI 是被遙控、真正會做事的那台「機器」。你在手機上發一句話，遠端那台電腦上的 AI 就照做：整理檔案、查資料、跑腳本、做每日摘要。<b>這跟你用手機版 ChatGPT 或 Codex App 遠端叫它做事是同一個概念</b>，核心都在「遙控」。
+    </div>
+
+    <div class="stack">
+      <div class="stack-card">
+        <h4>龍蝦 AI 接入 Telegram：四層拆解</h4>
+        <div class="layer"><div class="lname">遙控器 · Telegram</div><div class="ldesc">Telegram 機器人只是你發指令、收回報的那支遙控器，本身不做事，負責收發與「誰能按這支遙控器」。</div></div>
+        <div class="layer"><div class="lname">主機 · Gateway</div><div class="ldesc">龍蝦的 Gateway 跑在你本機或一台伺服器上，收到訊息後去呼叫 AI、執行工具，做完再回傳到 Telegram。手機也能透過配對接進來。</div></div>
+        <div class="layer"><div class="lname">門禁 · 配對與白名單</div><div class="ldesc">陌生人私訊機器人，預設只拿到一組配對碼，你親自批准後才進白名單，他才指揮得動。也能設成全開或全關。</div></div>
+        <div class="layer"><div class="lname">本事 · 工具與記憶</div><div class="ldesc">遙控器後面是有記憶、會用工具、能讀寫檔案、開瀏覽器、跑指令的助理。他能做多少，取決於你給的工具與電腦權限。</div></div>
+      </div>
+      <div class="vs-card">
+        <h4>跟普通 Telegram 機器人差在哪</h4>
+        <div class="vs-row">
+          <div class="vs-box"><div class="t">普通機器人</div><div class="d">收到指令跑寫死的固定動作，能力被程式碼框死。</div></div>
+          <div class="vs-box hi"><div class="t">掛上龍蝦 AI</div><div class="d">遙控器後面是會思考、有記憶、能動手做事的真助理。</div></div>
+        </div>
+        <p class="fit">
+          <b>適合：</b>個人隨身助理（手機發一句話，讓家裡或雲端的電腦幫你整理檔案、查資料、跑腳本、做每日摘要）；小團隊在群組裡一句話觸發流程。<br><br>
+          <b>不適合：</b>沒做好防護就對外公開。機器人名稱可能被猜到，龍蝦又連著高權限工具，一定要先設好白名單、沙箱與對外暴露範圍。
+        </p>
+      </div>
+    </div>
+
+    <figure class="inline-figure">
+      <img id="fig07" alt="龍蝦 AI 接 Telegram 其實就是遙控器：手機發一句話，遠端電腦照做" loading="lazy">
+      <figcaption>龍蝦 AI 接電報，其實就是一支遙控器</figcaption>
+    </figure>
+  </section>
+
+  <!-- 05 選型建議 -->
+  <section id="reco">
+    <div class="sec-head">
+      <span class="sec-num">5</span>
+      <h2>實際選型建議</h2>
+    </div>
+    <p class="sec-desc">先看你要解決的需求，再對應平台與 AI。</p>
+    <div class="recos">
+      <div class="reco line">
+        <div class="ico">客</div>
+        <div><p class="need">要 AI 客服／學員入口</p><h4>LINE</h4><p>官方帳號做自動回覆、推播與客服，最貼近台灣一般使用者。</p></div>
+      </div>
+      <div class="reco works">
+        <div class="ico">企</div>
+        <div><p class="need">要企業版 LINE 管理</p><h4>LINE WORKS</h4><p>有管理員、稽核、成員權限與 Bot/API，做內部流程自動化。</p></div>
+      </div>
+      <div class="reco slack">
+        <div class="ico">同</div>
+        <div><p class="need">要 AI 同事／團隊協作</p><h4>Slack ＋ Claude / Codex</h4><p>討論與知識整理用 Claude；要把任務交辦出去、讓 AI 進環境執行用 Codex，兩者可並存。</p></div>
+      </div>
+      <div class="reco tg">
+        <div class="ico">遙</div>
+        <div><p class="need">要個人 AI 管家／遠端遙控</p><h4>Telegram ＋ 龍蝦 AI</h4><p>把 Telegram 當遙控器，發一句話讓遠端的助理照做。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 風險 -->
+  <section id="risk">
+    <div class="sec-head">
+      <span class="sec-num">6</span>
+      <h2>風險與權限提醒</h2>
+    </div>
+    <p class="sec-desc">導入前先確認每個平台的權限卡點與資安邊界。權限給得越大，事前的門禁設計越重要。</p>
+    <div class="risks">
+      <div class="risk slack">
+        <h4><span class="pill slack">Slack</span> 權限與安裝</h4>
+        <ul>
+          <li>公司管理員可能不准裝 Claude connector 或第三方 app。</li>
+          <li>沒有企業方案或管理員權限時，讀 history、私訊、檔案會卡在權限範圍。</li>
+          <li>適合討論與觸發任務，長期結構化知識庫仍需另建。</li>
+        </ul>
+      </div>
+      <div class="risk tg">
+        <h4><span class="pill tg">Telegram</span> 群組與配對</h4>
+        <ul>
+          <li>群組常卡在隱私模式、白名單、群組政策與配對設定。</li>
+          <li>龍蝦的主工作階段預設在你電腦上跑，風險高，要先做沙箱。</li>
+          <li>把助理放進群組會增加被惡意指令誘導與誤觸的風險。</li>
+        </ul>
+      </div>
+      <div class="risk line">
+        <h4><span class="pill line">LINE</span> 帳號限制</h4>
+        <ul>
+          <li>官方帳號與 Messaging API 偏客服與推播工具。</li>
+          <li>AI 是官方帳號小幫手，非私人 LINE 帳號。</li>
+          <li>對群組、好友、歷史訊息的能力受限。</li>
+        </ul>
+      </div>
+      <div class="risk works">
+        <h4><span class="pill works">WORKS</span> 設定門檻</h4>
+        <ul>
+          <li>需要管理員與 Bot/API、Service Account 設定。</li>
+          <li>企業管控強，現成 AI 同事生態較少。</li>
+          <li>Claude/Codex 這類官方 AI 的原生整合不如 Slack 成熟。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 江江的判斷（個人觀點） -->
+  <section id="take">
+    <div class="sec-head">
+      <span class="sec-num" style="background:var(--coral);font-family:'Caveat',cursive;font-size:1.5rem;">＊</span>
+      <h2>江江的判斷</h2>
+    </div>
+    <p class="sec-desc">上面 1 到 6 區是客觀整理，灰白卡片都是查證後的內容。這一段是我的個人觀點與選擇，看法會隨情況調整，請跟事實分開看。</p>
+    <div class="take-card">
+      <span class="take-badge">個人觀點 · 非官方資訊</span>
+      <ul>
+        <li><span class="b">1</span><span>LINE 推出的 <b>LINE WORKS</b> 是企業版，包含工作管理、客服系統，能累積知識，還多了 AI 員工功能。</span></li>
+        <li><span class="b">2</span><span><span class="guess">我的推測</span>一般版 LINE 短期內應該不會開放 AI 帳號接入功能。</span></li>
+        <li><span class="b">3</span><span>所以我準備<b>另開 Slack 戰場</b>。</span></li>
+        <li><span class="b">4</span><span>前幾天 Claude 直接對接 Slack（<b>Claude Tag</b>）的情境，是整個生態裡最完整的，只是門檻也最高。</span></li>
+        <li><span class="b">5</span><span>低門檻的入手做法，就是 <b>Codex 接 Slack</b>。</span></li>
+      </ul>
+    </div>
+
+    <figure class="inline-figure">
+      <img id="fig08" alt="江江的判斷：事實是 LINE WORKS 有 AI 員工，推測是一般版 LINE 短期不接 AI，選擇去開 Slack" loading="lazy">
+      <figcaption>把事實、推測與我的選擇分開看</figcaption>
+    </figure>
+  </section>
+
+  <!-- 一張圖回顧 -->
+  <section id="recap">
+    <div class="sec-head">
+      <span class="sec-num" style="background:var(--peach);font-family:'Cormorant Garamond',serif;">∑</span>
+      <h2>一張圖回顧</h2>
+    </div>
+    <p class="sec-desc">四個平台能不能變成你的 AI 同事，一張看完。</p>
+    <figure class="figure-wide">
+      <img id="figSummary" alt="通訊軟體與 AI Agent 接入能力比較一頁總覽：LINE L2-L3、LINE WORKS L2-L3、Slack L3-L5、Telegram L2-L4" loading="lazy">
+      <figcaption>四平台 × 能不能變 AI 同事，含定位與等級落點</figcaption>
+    </figure>
+  </section>
+
+  <!-- 07 來源 -->
+  <section id="source">
+    <div class="sec-head">
+      <span class="sec-num">7</span>
+      <h2>來源索引</h2>
+    </div>
+    <p class="sec-desc">官方文件、媒體報導與使用者心得交叉整理。標註「需查證」的項目代表公開資料有限，引用前請再確認。</p>
+    <div class="src-cols">
+      <div class="src">
+        <h4>官方來源</h4>
+        <ul>
+          <li><span class="label">LINE WORKS 官方首頁</span><br><a href="https://line-works.com/en/" target="_blank" rel="noopener">line-works.com/en</a></li>
+          <li><span class="label">LINE WORKS Admin 功能</span><br><a href="https://line-works.com/en/feature/admin/" target="_blank" rel="noopener">line-works.com/en/feature/admin</a></li>
+          <li><span class="label">LINE WORKS API</span><br><a href="https://developers.worksmobile.com/en/docs/api" target="_blank" rel="noopener">developers.worksmobile.com/en/docs/api</a></li>
+          <li><span class="label">LINE WORKS Bot</span><br><a href="https://developers.worksmobile.com/en/docs/bot" target="_blank" rel="noopener">developers.worksmobile.com/en/docs/bot</a></li>
+          <li><span class="label">LINE WORKS Service Account / JWT</span><br><a href="https://developers.worksmobile.com/en/docs/auth-jwt" target="_blank" rel="noopener">developers.worksmobile.com/en/docs/auth-jwt</a></li>
+          <li><span class="label">LINE Messaging API overview</span><br><a href="https://developers.line.biz/en/docs/messaging-api/overview/" target="_blank" rel="noopener">developers.line.biz/.../messaging-api/overview</a></li>
+          <li><span class="label">LINE Messaging API reference</span><br><a href="https://developers.line.biz/en/reference/messaging-api/" target="_blank" rel="noopener">developers.line.biz/.../reference/messaging-api</a></li>
+          <li><span class="label">Slack Tokens</span><br><a href="https://docs.slack.dev/authentication/tokens/" target="_blank" rel="noopener">docs.slack.dev/authentication/tokens</a></li>
+          <li><span class="label">Slack AI agents</span><br><a href="https://slack.com/ai-agents" target="_blank" rel="noopener">slack.com/ai-agents</a></li>
+          <li><span class="label">Claude Tag</span><br><a href="https://www.anthropic.com/news/introducing-claude-tag" target="_blank" rel="noopener">anthropic.com/news/introducing-claude-tag</a></li>
+          <li><span class="label">Claude in Slack</span><br><a href="https://support.claude.com/en/articles/11506255-get-started-with-claude-in-slack" target="_blank" rel="noopener">support.claude.com/.../claude-in-slack</a></li>
+          <li><span class="label">Codex in Slack</span><br><a href="https://developers.openai.com/codex/integrations/slack" target="_blank" rel="noopener">developers.openai.com/codex/integrations/slack</a></li>
+          <li><span class="label">OpenAI Codex Slack Marketplace</span><br><a href="https://slack.com/marketplace/A09F5C369E3-openai-codex" target="_blank" rel="noopener">slack.com/marketplace/...openai-codex</a></li>
+          <li><span class="label">Telegram Bot Features</span><br><a href="https://core.telegram.org/bots/features" target="_blank" rel="noopener">core.telegram.org/bots/features</a></li>
+          <li><span class="label">OpenClaw Telegram 官方文件</span><br><a href="https://docs.openclaw.ai/channels/telegram" target="_blank" rel="noopener">docs.openclaw.ai/channels/telegram</a></li>
+          <li><span class="label">OpenClaw Pairing</span><br><a href="https://docs.openclaw.ai/channels/pairing" target="_blank" rel="noopener">docs.openclaw.ai/channels/pairing</a></li>
+          <li><span class="label">OpenClaw GitHub（Gateway/安全模型）</span><br><a href="https://github.com/openclaw/openclaw" target="_blank" rel="noopener">github.com/openclaw/openclaw</a></li>
+        </ul>
+      </div>
+      <div class="src">
+        <h4>媒體報導與使用者討論</h4>
+        <ul>
+          <li><span class="label">Claude Tag 正式發表（Anthropic）</span><br><a href="https://www.anthropic.com/news/introducing-claude-tag" target="_blank" rel="noopener">anthropic.com/news/introducing-claude-tag</a></li>
+          <li><span class="label">Claude Tag 像虛擬員工（Fortune, 2026-06-23）</span><br><a href="https://fortune.com/2026/06/23/anthropic-claude-tag-virtual-employee-tool-slack/" target="_blank" rel="noopener">fortune.com/.../anthropic-claude-tag-virtual-employee-tool-slack</a></li>
+          <li><span class="label">Claude Tag 取代 Slack app、可自主運作（VentureBeat）</span><br><a href="https://venturebeat.com/technology/anthropic-launches-claude-tag-replacing-its-slack-app-with-a-persistent-ai-teammate-that-learns-monitors-and-works-autonomously" target="_blank" rel="noopener">venturebeat.com/.../anthropic-launches-claude-tag</a></li>
+          <li><span class="label">Codex 成為 Slack 裡的工程隊友（Slack 案例）</span><br><a href="https://slack.com/customer-stories/openai-partner-story" target="_blank" rel="noopener">slack.com/customer-stories/openai-partner-story</a></li>
+          <li><span class="label">Claude Code in Slack 報導（The Verge）</span><br><a href="https://www.theverge.com/news/839817/anthropic-claude-code-slack-integration" target="_blank" rel="noopener">theverge.com/.../anthropic-claude-code-slack-integration</a></li>
+          <li><span class="label">Claude Code in Slack 使用說明（ITPro）</span><br><a href="https://www.itpro.com/software/development/claude-code-is-coming-to-slack-heres-how-to-use-it-what-it-can-do-and-how-to-get-access" target="_blank" rel="noopener">itpro.com/.../claude-code-is-coming-to-slack</a></li>
+          <li><span class="label">Codex 對知識工作者的定位（Axios）</span><br><a href="https://www.axios.com/2026/06/02/openai-codex-knowledge-workers" target="_blank" rel="noopener">axios.com/2026/06/02/openai-codex-knowledge-workers</a></li>
+          <li><span class="label">Codex workplace 更新（TechRadar）</span><br><a href="https://www.techradar.com/pro/codex-can-now-operate-your-computer-alongside-you-openai-takes-major-shot-at-claude-code-with-major-workplace-updates" target="_blank" rel="noopener">techradar.com/.../codex-major-workplace-updates</a></li>
+          <li><span class="label">OpenClaw 總覽（TechRadar）</span><br><a href="https://www.techradar.com/pro/what-is-openclaw" target="_blank" rel="noopener">techradar.com/pro/what-is-openclaw</a></li>
+          <li><span class="label">Slack vs Teams 使用心得（Reddit）</span><br><a href="https://www.reddit.com/r/sysadmin/comments/1hyfg9k/slack_vs_ms_teams_is_slack_actually_better/" target="_blank" rel="noopener">reddit.com/r/sysadmin/.../slack_vs_ms_teams</a></li>
+          <li><span class="label">Slack AI agent 權限卡點（Reddit）</span><br><a href="https://www.reddit.com/r/AI_Agents/comments/1txzeow/pulling_my_hair_out_all_i_want_is_to_get_a/" target="_blank" rel="noopener">reddit.com/r/AI_Agents/.../pulling_my_hair_out</a></li>
+          <li><span class="label">OpenClaw Telegram 帳號限制討論</span><br><a href="https://www.answeroverflow.com/m/1480610142998495322" target="_blank" rel="noopener">answeroverflow.com/m/1480610142998495322</a></li>
+          <li><span class="label">OpenClaw 群組限制討論（Reddit）</span><br><a href="https://www.reddit.com/r/openclaw/comments/1tin0uh/has_anyone_had_any_luck_getting_their_agents_to/" target="_blank" rel="noopener">reddit.com/r/openclaw/.../getting_their_agents_to</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div class="meta">
+      <span>整理時間：2026-06-25 14:16（台灣時間）</span>
+      <span>頁面定位：知識官網文章</span>
+      <span>標籤：外部參考 / 差異比較 / AIAgent</span>
+    </div>
+    <p style="margin:10px 0 0">查證註記：本頁平台比較由官方資料與使用者討論交叉整理；「同平台不同 AI」一節由 Codex 補查公開報導與官方文件，標註「需查證」處代表公開細節有限，引用前請再確認。</p>
+  </div>
+
+</div>
+
+<div class="lb" id="lightbox"><img id="lbImg" alt=""></div>
+
+<script>
+(function(){
+  // 咪卡輪播卡圖片（相對路徑，已 URL 編碼）
+  var DIR = "03%20%E6%88%91%E7%9A%84%E6%96%87%E7%AB%A0%20AI%20%E6%87%89%E7%94%A8%20%E8%88%87%20%E7%9F%A5%E8%AD%98%E7%AE%A1%E7%90%86/Threads%20%E8%84%86/2026-06-25-1951%20LINE%E5%87%BA%E4%BC%81%E6%A5%AD%E7%89%88%E6%88%91%E5%8E%BB%E9%96%8BSlack%E6%88%B0%E5%A0%B4/";
+  var BASE = DIR + "2026-06-25-1951%20%E8%84%86%E6%96%87%EF%BC%9ALINE%E5%87%BA%E4%BC%81%E6%A5%AD%E7%89%88%E6%88%91%E5%8E%BB%E9%96%8BSlack%E6%88%B0%E5%A0%B4%20";
+  var cards = [];
+  for(var i=1;i<=8;i++){ cards.push(BASE + "%E5%9C%96%E7%89%87" + (i<10?'0':'') + i + ".jpg"); }
+  var summary = BASE + "%E6%A9%AB%E5%BC%8F%E7%B8%BD%E7%B5%90.jpg";
+
+  // 把每張圖指派到對應段落的 figure
+  var map = {
+    figCover: cards[0], fig02: cards[1], fig03: cards[2], fig04: cards[3],
+    fig05: cards[4], fig06: cards[5], fig07: cards[6], fig08: cards[7],
+    figSummary: summary
+  };
+  Object.keys(map).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.src = map[id];
+  });
+
+  // 點任一張內文圖放大
+  var lb = document.getElementById('lightbox'), lbImg = document.getElementById('lbImg');
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(t.tagName === 'IMG' && t.closest('figure')){
+      lbImg.src = t.src; lb.classList.add('open');
+    } else if(t === lb || t === lbImg){
+      lb.classList.remove('open');
+    }
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') lb.classList.remove('open'); });
+
+  var seg = document.getElementById('seg');
+  var platformMetrics = document.querySelectorAll('.metric.platform-only');
+  var agentMetrics = document.querySelectorAll('.metric.agent-only');
+  seg.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    [].forEach.call(seg.querySelectorAll('button'), function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    var agentView = btn.getAttribute('data-view') === 'agent';
+    [].forEach.call(platformMetrics, function(m){ m.classList.toggle('hide', agentView); });
+    [].forEach.call(agentMetrics, function(m){ m.classList.toggle('hide', !agentView); });
+  });
+  [].forEach.call(document.querySelectorAll('.mininav a, .brand'), function(a){
+    a.addEventListener('click', function(e){
+      var href = a.getAttribute('href');
+      if(href && href.charAt(0) === '#'){
+        var t = document.querySelector(href);
+        if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth', block:'start'}); }
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
